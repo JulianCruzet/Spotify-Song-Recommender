@@ -3,30 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recommended Songs</title>
+    <title>Spooterfy — Discover New Music</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='rec.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="grain"></div>
+
     <header class="header">
-        <a href="home" class="logo">Spooterfy | Ali X Julian</a>
-        <nav class="navbar">
-            <a href="{{ url_for('home') }}" class="home-button">Home</a>
+        <nav class="nav">
+            <a href="{{ url_for('landing') }}" class="nav-logo">Spooterfy</a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('top') }}" class="nav-link">Top Music</a>
+                <a href="{{ url_for('rec') }}" class="nav-link active">Discover</a>
+                <a href="{{ url_for('logout') }}" class="nav-link nav-link--muted">Logout</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
         </nav>
     </header>
 
-    <section class="recommended-songs">
-        <h1>Recommended Songs</h1>
-        <div class="song-grid">
-            {% for song in songs %}
-            <div class="song-card">
-                <img src="{{ song.album_cover_url }}" alt="{{ song.name }} cover" class="song-image">
-                <h2 class="song-title">{{ song.name }}</h2>
-                <p class="song-artist">{{ song.artist }}</p>
-                <iframe src="{{ song.spotify_embed_url }}" class="spotify-embed" allowtransparency="true" allow="encrypted-media"></iframe>
+    <div class="mobile-nav">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('top') }}">Top Music</a>
+        <a href="{{ url_for('rec') }}">Discover</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <main class="main">
+        <section class="page-hero">
+            <div class="hero-badge anim-fade-up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Based on your library
             </div>
-            {% endfor %}
-        </div>
-    </section>
+            <h1 class="page-title anim-fade-up anim-delay-1">
+                Discover <em class="title-italic">New</em> Music
+            </h1>
+            <p class="page-sub anim-fade-up anim-delay-2">
+                Fresh picks curated from the songs you already love. {{ songs|length }} recommendations just for you.
+            </p>
+        </section>
+
+        <section class="section">
+            <div class="songs-grid">
+                {% for song in songs %}
+                <div class="song-card anim-fade-up" style="animation-delay: {{ loop.index * 70 }}ms">
+                    <div class="song-cover-wrap">
+                        <img src="{{ song.album_cover_url }}" alt="{{ song.name }}" class="song-cover" loading="lazy">
+                        <div class="song-cover-overlay">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </div>
+                    </div>
+                    <div class="song-details">
+                        <h3 class="song-title">{{ song.name }}</h3>
+                        <p class="song-artist">{{ song.artist }}</p>
+                    </div>
+                    <div class="song-player">
+                        <iframe src="{{ song.spotify_embed_url }}" class="spotify-embed" allowtransparency="true" allow="encrypted-media" loading="lazy"></iframe>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if not songs %}
+            <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/><path d="M8 17.5V5l12-2v12.5"/></svg>
+                <h3>No recommendations yet</h3>
+                <p>Like some songs on Spotify first, then come back for personalized picks.</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
 </body>
 </html>

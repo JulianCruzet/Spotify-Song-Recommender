@@ -2,40 +2,285 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>Spooterfy: Discover Your Music</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spooterfy — Your Music, Decoded</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>   
 </head>
-
 <body>
+    <div class="grain"></div>
+
     <header class="header">
-        <a href="home" class="logo">Spooterfy | Ali X Julian</a>
-        <nav class="navbar">
-            <div class="btn-box">
-                <a href="#" >Home</a>
-                <a href="/login">Log In</a>
+        <nav class="nav">
+            <a href="{{ url_for('landing') }}" class="nav-logo">Spooterfy</a>
+            <div class="nav-links">
+                {% if user_data %}
+                <a href="{{ url_for('home') }}" class="nav-link active">Home</a>
+                <a href="{{ url_for('top') }}" class="nav-link">Top Music</a>
+                <a href="{{ url_for('rec') }}" class="nav-link">Discover</a>
+                <a href="{{ url_for('logout') }}" class="nav-link nav-link--muted">Logout</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link nav-link--cta">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.6 6.06 20.04 8.7c.5.3.7 1.02.4 1.56-.299.421-1.02.599-1.559.42z"/></svg>
+                    Login with Spotify
+                </a>
+                {% endif %}
             </div>
+            <button class="mobile-menu-btn" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
         </nav>
     </header>
 
-    <section class="home">
-        <div class="dynamic-bg">
-            <div class="wave"></div>
-            <div class="wave"></div>
-            <div class="wave"></div>
+    <div class="mobile-nav">
+        {% if user_data %}
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('top') }}">Top Music</a>
+        <a href="{{ url_for('rec') }}">Discover</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+        <a href="{{ url_for('login') }}">Login with Spotify</a>
+        {% endif %}
+    </div>
+
+    {% if user_data %}
+    {# ===== AUTHENTICATED HOME ===== #}
+    <main class="authenticated">
+        <section class="welcome-hero">
+            <div class="welcome-badge anim-fade-up">Welcome back</div>
+            <h1 class="welcome-title anim-fade-up anim-delay-1">
+                {{ user_data.display_name or 'Music Lover' }}
+            </h1>
+            <p class="welcome-sub anim-fade-up anim-delay-2">What are we exploring today?</p>
+        </section>
+
+        <div class="feature-grid anim-fade-up anim-delay-3">
+            <a href="{{ url_for('top') }}" class="feature-card">
+                <div class="feature-card-number">01</div>
+                <h3>Top Music</h3>
+                <p>Your most-played songs and artists across different time periods.</p>
+                <span class="feature-arrow">&rarr;</span>
+            </a>
+            <a href="{{ url_for('rec') }}" class="feature-card">
+                <div class="feature-card-number">02</div>
+                <h3>Discover</h3>
+                <p>Fresh recommendations powered by your listening history.</p>
+                <span class="feature-arrow">&rarr;</span>
+            </a>
         </div>
-        <div class="home-content">
-            <h1>Spooterfy</h1>
-            <h3>Helper App</h3>
-            <p>This app is for music enthusiasts. It offers users insights into their music preferences and also provides options to explore yourself.</p>
-            <div class="button-container">
-                <a href="/top" class="button">Top Songs and Artist</a>
-                <a href="/rec" class="button">Song Recommender</a>
+    </main>
+
+    {% else %}
+    {# ===== UNAUTHENTICATED LANDING ===== #}
+    <main class="landing">
+        <!-- Ambient glows -->
+        <div class="landing-glow"></div>
+        <div class="landing-glow landing-glow--2"></div>
+
+        <!-- ============ HERO ============ -->
+        <section class="hero">
+            <div class="hero-eyebrow anim-fade-up">Built for music lovers</div>
+            <h1 class="hero-title anim-fade-up anim-delay-1">
+                Your music,<br><em class="hero-italic">decoded.</em>
+            </h1>
+            <p class="hero-subtitle anim-fade-up anim-delay-2">
+                Uncover your listening DNA. See your top songs, favorite artists, and get recommendations tailored to your exact taste.
+            </p>
+            <div class="hero-actions anim-fade-up anim-delay-3">
+                <a href="{{ url_for('login') }}" class="btn btn--primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.6 6.06 20.04 8.7c.5.3.7 1.02.4 1.56-.299.421-1.02.599-1.559.42z"/></svg>
+                    Login with Spotify
+                </a>
+                <span class="hero-hint">Free &middot; No data stored &middot; Secure OAuth</span>
             </div>
-            <img src="{{ url_for('static', filename='images/spooter.png') }}" alt="Spooterfy logo" class="img-size">
-        </div>
-    </section>
+        </section>
+
+        <!-- ============ STATS STRIP ============ -->
+        <section class="stats-strip">
+            <div class="stats-inner">
+                <div class="stat anim-fade-up">
+                    <span class="stat-number">10,000+</span>
+                    <span class="stat-label">Songs Analyzed</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat anim-fade-up anim-delay-1">
+                    <span class="stat-number">3</span>
+                    <span class="stat-label">Time Ranges</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat anim-fade-up anim-delay-2">
+                    <span class="stat-number">12</span>
+                    <span class="stat-label">Personalized Picks</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat anim-fade-up anim-delay-3">
+                    <span class="stat-number">&infin;</span>
+                    <span class="stat-label">Discovery Potential</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ HOW IT WORKS ============ -->
+        <section class="how-section">
+            <div class="how-inner">
+                <div class="section-label anim-fade-up">How it works</div>
+                <h2 class="section-heading anim-fade-up anim-delay-1">Three steps to your<br><em class="heading-italic">sound profile.</em></h2>
+
+                <div class="steps-grid">
+                    <div class="step anim-fade-up">
+                        <div class="step-number">01</div>
+                        <div class="step-line"></div>
+                        <h3 class="step-title">Connect</h3>
+                        <p class="step-desc">Log in securely with your Spotify account. We only read your listening data — nothing is stored.</p>
+                    </div>
+                    <div class="step anim-fade-up anim-delay-1">
+                        <div class="step-number">02</div>
+                        <div class="step-line"></div>
+                        <h3 class="step-title">Explore</h3>
+                        <p class="step-desc">See your top songs and artists across three time periods — last month, six months, or all time.</p>
+                    </div>
+                    <div class="step anim-fade-up anim-delay-2">
+                        <div class="step-number">03</div>
+                        <div class="step-line"></div>
+                        <h3 class="step-title">Discover</h3>
+                        <p class="step-desc">Get fresh song recommendations based on your liked tracks. Preview everything right in the browser.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ FEATURES ============ -->
+        <section class="features-section">
+            <div class="features-inner">
+                <div class="section-label anim-fade-up">Features</div>
+                <h2 class="section-heading anim-fade-up anim-delay-1">Everything you need to<br><em class="heading-italic">know your taste.</em></h2>
+
+                <div class="features-row">
+                    <div class="feat anim-fade-up">
+                        <div class="feat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                        </div>
+                        <h3>Top Songs & Artists</h3>
+                        <p>See your #1 through #10 most-played tracks and artists, ranked and displayed with album artwork and Spotify players.</p>
+                    </div>
+                    <div class="feat anim-fade-up anim-delay-1">
+                        <div class="feat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <h3>Time Range Selection</h3>
+                        <p>Switch between your last 4 weeks, 6 months, or all-time favorites. Watch how your taste evolves over time.</p>
+                    </div>
+                    <div class="feat anim-fade-up anim-delay-2">
+                        <div class="feat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/><path d="M8 17.5V5l12-2v12.5"/></svg>
+                        </div>
+                        <h3>Smart Recommendations</h3>
+                        <p>Our engine analyzes your liked songs and surfaces 12 tracks you haven't heard yet. Every session is different.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ APP PREVIEW MOCKUP ============ -->
+        <section class="preview-section">
+            <div class="preview-inner">
+                <div class="section-label anim-fade-up">Preview</div>
+                <h2 class="section-heading anim-fade-up anim-delay-1">See what's <em class="heading-italic">waiting</em> for you.</h2>
+
+                <div class="preview-window anim-fade-up anim-delay-2">
+                    <div class="preview-chrome">
+                        <div class="preview-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="preview-url">spooterfy &mdash; your top music</div>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-header-mock">
+                            <span class="preview-logo-mock">Spooterfy</span>
+                            <div class="preview-nav-mock">
+                                <span>Home</span>
+                                <span class="preview-nav-active">Top Music</span>
+                                <span>Discover</span>
+                            </div>
+                        </div>
+                        <div class="preview-title-mock">Your Top Songs</div>
+                        <div class="preview-pills-mock">
+                            <span>Last 4 Weeks</span>
+                            <span class="preview-pill-active">Last 6 Months</span>
+                            <span>All Time</span>
+                        </div>
+                        <div class="preview-tracks-mock">
+                            <div class="preview-track">
+                                <span class="preview-rank">#1</span>
+                                <div class="preview-album" style="background: linear-gradient(135deg, #e8927c, #d4a574);"></div>
+                                <div class="preview-track-info">
+                                    <span class="preview-track-name">Fragile</span>
+                                    <span class="preview-track-artist">Laufey &middot; Everything I Know About Love</span>
+                                </div>
+                                <div class="preview-player-mock"></div>
+                            </div>
+                            <div class="preview-track">
+                                <span class="preview-rank">#2</span>
+                                <div class="preview-album" style="background: linear-gradient(135deg, #c87f3b, #e6a855);"></div>
+                                <div class="preview-track-info">
+                                    <span class="preview-track-name">Attracted to You</span>
+                                    <span class="preview-track-artist">PinkPantheress &middot; Attracted To You</span>
+                                </div>
+                                <div class="preview-player-mock"></div>
+                            </div>
+                            <div class="preview-track">
+                                <span class="preview-rank">#3</span>
+                                <div class="preview-album" style="background: linear-gradient(135deg, #6b8f71, #a4c2a8);"></div>
+                                <div class="preview-track-info">
+                                    <span class="preview-track-name">Little by Little</span>
+                                    <span class="preview-track-artist">The Mar&iacute;as &middot; CINEMA</span>
+                                </div>
+                                <div class="preview-player-mock"></div>
+                            </div>
+                            <div class="preview-track preview-track--faded">
+                                <span class="preview-rank">#4</span>
+                                <div class="preview-album" style="background: linear-gradient(135deg, #7a9bb5, #5c7d99);"></div>
+                                <div class="preview-track-info">
+                                    <span class="preview-track-name">Lover Girl</span>
+                                    <span class="preview-track-artist">Laufey &middot; A Matter of Time</span>
+                                </div>
+                                <div class="preview-player-mock"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="preview-fade"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ FINAL CTA ============ -->
+        <section class="cta-section">
+            <div class="cta-inner">
+                <div class="cta-glow"></div>
+                <h2 class="cta-heading anim-fade-up">
+                    Ready to discover<br>your <em class="heading-italic">sound?</em>
+                </h2>
+                <p class="cta-sub anim-fade-up anim-delay-1">
+                    Connect your Spotify and explore your listening history in a whole new way.
+                </p>
+                <a href="{{ url_for('login') }}" class="btn btn--primary btn--large anim-fade-up anim-delay-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.6 6.06 20.04 8.7c.5.3.7 1.02.4 1.56-.299.421-1.02.599-1.559.42z"/></svg>
+                    Get Started with Spotify
+                </a>
+            </div>
+        </section>
+
+        <!-- ============ FOOTER ============ -->
+        <footer class="footer">
+            <div class="footer-inner">
+                <span class="footer-brand">Spooterfy</span>
+                <span class="footer-divider">&mdash;</span>
+                <span class="footer-credits">Ali &times; Julian</span>
+            </div>
+        </footer>
+    </main>
+    {% endif %}
 </body>
 </html>
