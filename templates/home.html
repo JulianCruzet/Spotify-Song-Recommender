@@ -47,26 +47,93 @@
 
     {% if user_data %}
     {# ===== AUTHENTICATED HOME ===== #}
+    <div class="auth-waveform" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
     <main class="auth-main">
         <section class="auth-hero">
-            <p class="auth-label anim-fade-up">Welcome back</p>
-            <h1 class="auth-name anim-fade-up anim-delay-1">{{ user_data.display_name or 'Music Lover' }}</h1>
-            <p class="auth-sub anim-fade-up anim-delay-2">What are we exploring today?</p>
+            <p class="auth-greeting" id="authGreeting"></p>
+            <h1 class="auth-name" id="authName">
+                {% for char in (user_data.display_name or 'Music Lover') %}
+                <span class="auth-char" style="--i:{{ loop.index0 }}">{% if char == ' ' %}&nbsp;{% else %}{{ char }}{% endif %}</span>
+                {% endfor %}
+            </h1>
+            <p class="auth-sub">
+                <span class="auth-sub-line" style="--d:0">What are we</span>
+                <span class="auth-sub-line" style="--d:1">exploring today?</span>
+            </p>
         </section>
 
-        <div class="auth-links anim-fade-up anim-delay-3">
-            <a href="{{ url_for('top') }}" class="auth-link-primary">
-                <span class="auth-link-label">Your Top Music</span>
-                <span class="auth-link-desc">See your most-played songs and artists across different time periods</span>
-                <span class="auth-link-go">&rarr;</span>
+        <div class="auth-links">
+            <a href="{{ url_for('top') }}" class="auth-card auth-card--primary" id="cardTop">
+                <div class="auth-card-inner">
+                    <div class="auth-card-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </div>
+                    <div class="auth-card-text">
+                        <span class="auth-card-label">Your Top Music</span>
+                        <span class="auth-card-desc">See your most-played songs and artists across different time periods</span>
+                    </div>
+                    <span class="auth-card-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </span>
+                </div>
+                <div class="auth-card-shimmer"></div>
             </a>
-            <hr class="auth-divider">
-            <a href="{{ url_for('rec') }}" class="auth-link-secondary">
-                <span class="auth-link-label">Discover New Music</span>
-                <span class="auth-link-go">&rarr;</span>
+
+            <a href="{{ url_for('rec') }}" class="auth-card auth-card--secondary" id="cardRec">
+                <div class="auth-card-inner">
+                    <div class="auth-card-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="auth-card-text">
+                        <span class="auth-card-label">Discover New Music</span>
+                        <span class="auth-card-desc">Fresh picks curated from the songs you already love</span>
+                    </div>
+                    <span class="auth-card-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </span>
+                </div>
+                <div class="auth-card-shimmer"></div>
             </a>
         </div>
+
+        <p class="auth-hint">
+            <span class="auth-hint-dot"></span>
+            Listening data refreshes in real-time from Spotify
+        </p>
     </main>
+
+    <script>
+    (function() {
+        // Time-based greeting
+        const h = new Date().getHours();
+        const greetings = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Late night vibes';
+        const el = document.getElementById('authGreeting');
+        if (el) el.textContent = greetings;
+
+        // Card tilt on hover
+        document.querySelectorAll('.auth-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = 'perspective(800px) rotateY(' + (x * 6) + 'deg) rotateX(' + (-y * 6) + 'deg) scale(1.02)';
+                const shimmer = card.querySelector('.auth-card-shimmer');
+                if (shimmer) shimmer.style.background = 'radial-gradient(circle at ' + (e.clientX - r.left) + 'px ' + (e.clientY - r.top) + 'px, rgba(29,185,84,0.08) 0%, transparent 60%)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+                const shimmer = card.querySelector('.auth-card-shimmer');
+                if (shimmer) shimmer.style.background = '';
+            });
+        });
+    })();
+    </script>
 
     {% else %}
     {# ===== LANDING PAGE ===== #}

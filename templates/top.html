@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='top.css') }}">
 </head>
-<body>
+<body data-page="top">
     <div class="grain"></div>
 
     <header class="header">
@@ -66,7 +66,7 @@
 
             <div class="tracks-list">
                 {% for song in top_songs %}
-                <div class="track-row anim-fade-up" style="animation-delay: {{ loop.index * 60 }}ms">
+                <div class="track-row reveal" style="--delay: {{ loop.index * 60 }}ms">
                     <span class="track-rank">#{{ loop.index }}</span>
                     <img src="{{ song.album_cover_url }}" alt="{{ song.name }}" class="track-cover" loading="lazy">
                     <div class="track-info">
@@ -92,7 +92,7 @@
 
             <div class="artists-grid">
                 {% for artist in top_artists %}
-                <div class="artist-card anim-fade-up" style="animation-delay: {{ loop.index * 80 }}ms">
+                <div class="artist-card reveal" style="--delay: {{ loop.index * 80 }}ms">
                     <span class="artist-rank">#{{ loop.index }}</span>
                     <div class="artist-img-wrap">
                         <img src="{{ artist.image_url }}" alt="{{ artist.name }}" class="artist-img" loading="lazy">
@@ -103,5 +103,50 @@
             </div>
         </section>
     </main>
+
+    <script>
+    (function() {
+        // Scroll-triggered reveal with staggered delays
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.style.getPropertyValue('--delay') || '0ms';
+                    entry.target.style.animationDelay = delay;
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Track row hover: rank counter animation
+        document.querySelectorAll('.track-row').forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                row.style.transition = 'all .35s cubic-bezier(.4,0,.2,1)';
+            });
+        });
+
+        // Time selector pill: smooth transition effect
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.transition = 'all .25s cubic-bezier(.4,0,.2,1)';
+            });
+        });
+
+        // Artist card tilt on hover
+        document.querySelectorAll('.artist-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = 'perspective(600px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg) translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

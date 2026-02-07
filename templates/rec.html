@@ -51,7 +51,7 @@
         <section class="section">
             <div class="songs-grid">
                 {% for song in songs %}
-                <div class="song-card anim-fade-up" style="animation-delay: {{ loop.index * 70 }}ms">
+                <div class="song-card reveal" style="--delay: {{ loop.index * 70 }}ms">
                     <div class="song-cover-wrap">
                         <img src="{{ song.album_cover_url }}" alt="{{ song.name }}" class="song-cover" loading="lazy">
                         <div class="song-cover-overlay">
@@ -78,5 +78,36 @@
             {% endif %}
         </section>
     </main>
+
+    <script>
+    (function() {
+        // Scroll-triggered reveal with staggered delays
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.style.getPropertyValue('--delay') || '0ms';
+                    entry.target.style.animationDelay = delay;
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Song card 3D tilt on hover
+        document.querySelectorAll('.song-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = 'perspective(600px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 6) + 'deg) translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    })();
+    </script>
 </body>
 </html>
